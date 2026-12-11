@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cricket ground floodlighting</title>
-<meta name="claude:search" content="Interactive 3D night view of a 70 by 57 metre netted cricket ground lit by 48 LED floodlights on 16 yellow lattice poles. Switch all lights, the 250 W side poles, the 500 W end poles or any single pole on and off and watch the ground light change live. A close-up mode zooms onto a pole head, seen from behind or from the front, with detailed two-step LED floodlight models on tilting brackets, numbered aim lines and an installation card giving each light's mounting position, beam, tilt, turn and aim point. Includes preset camera views and soft light beams in the night haze, like a stadium lighting simulator.">
+<meta name="claude:search" content="Interactive 3D night view of a 70 by 57 metre netted cricket ground lit by 48 LED floodlights on 16 numbered yellow lattice poles. Switch all lights, the 250 W side poles, the 500 W end poles or any single pole on and off and watch the ground light change live. A close-up mode zooms onto a pole head, seen from behind or from the front, with detailed two-step LED floodlight models on tilting brackets, numbered aim lines and an installation card giving each light's mounting position, beam, tilt, turn and aim point. Includes preset camera views and soft light beams in the night haze, like a stadium lighting simulator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -60,6 +60,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--on)}
 #detail{margin-top:14px;padding:14px;border-radius:12px;background:var(--panel2);border:2px solid var(--on)}
 #detail h2{margin-top:0}
 .lbl{position:absolute;left:0;top:0;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:var(--on);color:var(--onink);font:600 13px/24px Inter,sans-serif;text-align:center;pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.6)}
+.plbl{position:absolute;left:0;top:0;min-width:30px;height:30px;margin:-15px 0 0 -15px;padding:0 7px;border:0;border-radius:7px;background:#f5c518;color:#1a1400;font:700 16px/30px Inter,sans-serif;text-align:center;box-shadow:0 1px 5px rgba(0,0,0,.65);cursor:pointer}
 .lbl.g{background:rgba(2,6,5,.7);color:var(--on);border:2px solid var(--on);line-height:20px}
 @media(max-width:600px){.tip{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -375,11 +376,16 @@ D.fix.forEach((f, i) => {
 /* ---------- rendering ---------- */
 const tmp = new THREE.Vector3();
 let sel = null; const labels = [];
+const poleLabels = D.poles.map(p => {
+  const el = document.createElement('button'); el.className = 'plbl'; el.textContent = p.n; el.setAttribute('aria-label', 'Pole ' + p.n);
+  el.addEventListener('click', () => tapPole(p.n)); view.append(el);
+  return { el, pos: new THREE.Vector3(p.m[12], 16.6, p.m[14]) };
+});
 function render() {
   glows.forEach((s, i) => { if (!s.visible) return; tmp.subVectors(cam.position, s.position).normalize(); s.material.opacity = 0.12 + 0.88 * Math.pow(Math.max(0, tmp.dot(dirs[i])), 0.6); });
   renderer.render(scene, cam);
   const w = view.clientWidth, h = view.clientHeight;
-  for (const l of labels) {
+  for (const l of labels.concat(poleLabels)) {
     tmp.copy(l.pos).project(cam);
     const vis = tmp.z < 1 && Math.abs(tmp.x) < 1.05 && Math.abs(tmp.y) < 1.05;
     l.el.style.display = vis ? '' : 'none';
