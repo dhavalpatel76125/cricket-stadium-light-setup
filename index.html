@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cricket ground floodlighting</title>
-<meta name="claude:search" content="Interactive 3D night view of a 70 by 57 metre netted cricket ground lit by 48 LED floodlights on 16 numbered yellow lattice poles. Switch all lights, the 250 W side poles, the 500 W end poles or any single pole on and off and watch the ground light change live. A close-up mode zooms onto a pole head, seen from behind or from the front, with detailed two-step LED floodlight models on tilting brackets, numbered aim lines and an installation card giving each light's mounting position, beam, tilt, turn and aim point. Includes preset camera views and soft light beams in the night haze, like a stadium lighting simulator.">
+<meta name="claude:search" content="Interactive 3D night view of a 70 by 57 metre netted cricket ground lit by 48 LED floodlights on 16 numbered yellow lattice poles. Switch all lights, the 250 W side poles, the 500 W end poles or any single pole on and off and watch the ground light change live. A close-up mode zooms onto a pole head, seen from behind or from the front, with detailed two-step LED floodlight models on tilting brackets, numbered lights andan installation card giving each light's mounting position, beam, tilt, turn and aim point. Includes preset camera views and soft light beams in the night haze, like a stadium lighting simulator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -99,7 +99,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--on)}
       <h2 id="dTitle">Pole close-up</h2>
       <p class="hint" id="dSub"></p>
       <ol class="lights" id="dList"></ol>
-      <p class="hint">Left and right are as seen from behind the lights, standing at the pole and facing the field. Tilt is measured down from horizontal. The numbers match the badges in the 3D view, and the lines show where each light points. The V lights sit on the top bar; the down and centre lights sit on the lower bar, so no light shines into another.</p>
+      <p class="hint">Left and right are as seen from behind the lights, standing at the pole and facing the field. Tilt is measured down from horizontal. The numbers match the badges in the 3D view. The V lights sit on the top bar; the down and centre lights sit on the lower bar, so no light shines into another.</p>
       <button id="dSide" class="cam" style="width:100%;margin-bottom:8px">View from the front</button>
       <div class="row3">
         <button id="prev" class="cam">‹ Previous</button>
@@ -508,12 +508,14 @@ function closeUp(n) {
   const head = new THREE.Vector3();
   list.forEach((a, k) => {
     head.add(a.p);
-    const end = a.hit || a.p.clone().addScaledVector(a.d, 45);
-    aimGrp.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([a.p, end]), lineMat));
     const mk = (pos, cls) => { const el = document.createElement('div'); el.className = 'lbl' + cls; el.textContent = k + 1; view.append(el); labels.push({ el, pos }); };
     mk(a.p.clone().addScaledVector(a.d, -0.35).add(new THREE.Vector3(0, 0.45, 0)), '');
+    /* Aim lines, aim-point rings and aim-point badges: hidden from clients. Remove this comment wrapper to show them again.
+    const end = a.hit || a.p.clone().addScaledVector(a.d, 45);
+    aimGrp.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([a.p, end]), lineMat));
     if (a.hit) { const r = new THREE.Mesh(ringGeo, ringMat); r.position.copy(a.hit).setY(0.06); aimGrp.add(r); mk(a.hit.clone().setY(0.8), ' g'); }
     else mk(end, ' g');
+    */
   });
   head.divideScalar(list.length);
   const P = POLE[n], kw = list.reduce((s, a) => s + a.f.w, 0) / 1000;
